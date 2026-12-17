@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="toolfound-verify" content="2541e5cf71b44e446646ae7a120d84866c0104d438579aa8"><title>korean-romanize</title><meta property="og:title" content="korean-romanize"><meta property="og:site_name" content="korean-romanize"><meta name="description" content="Convert Korean Hangul addresses, place names and personal names to Revised Romanization over HTTP or MCP."></head><body style="font-family:system-ui;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.5">
+<h1>korean-romanize</h1>
+<p>korean-romanize converts Korean Hangul text into the Revised Romanization of Korean, the official system used on road signs, maps and passports in South Korea. It is built for addresses, place names and personal names, so a shipping label, a travel itinerary or a CRM record can carry a readable Latin spelling next to the original Korean.</p>
+<h2>How to use it</h2>
+<p>Free request: send a GET request with a <code>task</code> query parameter, or POST JSON <code>{"task":"서울 강남구 테헤란로"}</code> to the root URL. The answer is JSON with the romanized string, for example <code>seoul gangnamgu teheran-ro</code>.</p>
+<p>Paid request for agents: POST the same JSON to <code>/x402/romanize</code>. It answers 402 with an x402 payment requirement of 0.002 USDC on Base; the service manifest is at <code>/.well-known/x402-service.json</code>.</p>
+<p>MCP: connect a Streamable HTTP MCP client to <code>/mcp</code> and call the romanize tool. The server is published in the official MCP Registry as dev.pages.korean-romanize/korean-romanize.</p>
+<h2>Notes</h2>
+<p>Input is limited to 5,000 characters per request. Text without Hangul is rejected with an error message. No account or API key is needed for the free path.</p>
+<footer><p><a href="https://glama.ai/mcp/connectors/dev.pages.korean-romanize/korean-romanize" target="_blank" rel="noopener">Glama MCP connector</a> · <a href="https://shapelessai.com/ai-tools/korean-romanize?utm_source=korean-romanize.pages.dev" target="_blank" rel="noopener noreferrer">korean-romanize - Featured on ShapelessAI</a> · <a href="https://www.aitoolzdir.com" target="_blank">AI Toolz Dir</a> · <a href="https://www.promptfrenzy.com/directory">Listed on PromptFrenzy</a> · <a href="https://otra.city/s/korean-romanize" rel="nofollow">otra.city/s/korean-romanize</a> · <a href="https://thesaasdir.com/product/korean-romanize?ref=badge" rel="dofollow"><img src="https://thesaasdir.com/badge/korean-romanize.svg" alt="Featured on TheSaaSDir" width="160" height="44"></a> · <a href="https://saaslineup.com/product/korean-romanize?ref=badge" rel="dofollow"><img src="https://saaslineup.com/badge/korean-romanize.svg" alt="Featured on SaaSLineup" width="160" height="44"></a> · <a href="https://thedevtoolsindex.com/product/korean-romanize?ref=badge" rel="dofollow"><img src="https://thedevtoolsindex.com/badge/korean-romanize.svg" alt="Featured on TheDevToolsIndex" width="160" height="44"></a> · <a href="https://theaitoolsdir.com/product/korean-romanize?ref=badge" rel="dofollow"><img src="https://theaitoolsdir.com/badge/korean-romanize.svg" alt="Featured on TheAIToolsDir" width="160" height="44"></a> · <a href="https://themicrosaasdir.com/product/korean-romanize?ref=badge" rel="dofollow"><img src="https://themicrosaasdir.com/badge/korean-romanize.svg" alt="Featured on TheMicroSaaSDir" width="160" height="44"></a> · <a href="https://indielineup.com/product/korean-romanize?ref=badge" rel="dofollow"><img src="https://indielineup.com/badge/korean-romanize.svg" alt="Featured on IndieLineup" width="160" height="44"></a> · <a href="https://thedevtoolsdir.com/product/korean-romanize?ref=badge" rel="dofollow"><img src="https://thedevtoolsdir.com/badge/korean-romanize.svg" alt="Featured on TheDevToolsDir" width="160" height="44"></a> · <a href="https://saasbison.com" target="_blank" rel="dofollow"><img src="https://saasbison.com/badge.png" alt="Featured on SaaSBison" width="200" height="54" /></a> · <a href="https://launchpadly.co/startup/korean-romanize?ref=badge" target="_blank" rel="noopener noreferrer" data-launchpadly-badge="korean-romanize" data-launchpadly-badge-variant="listed-on"><img src="https://launchpadly.co/embed/badges/startup/korean-romanize.svg?variant=listed-on" alt="Launchpadly Startup Directory" width="260" height="48" style="display:inline-block;border:0;vertical-align:middle;" /></a> · <a href="https://yo.directory" target="_blank" rel="dofollow noopener">Featured on Yo.directory</a></p></footer>
+<script>
+(function () {
+  var mc = document.modelContext || navigator.modelContext;
+  if (!mc || typeof mc.registerTool !== "function") return;
+  mc.registerTool({
+    name: "romanize",
+    description: "Convert Korean Hangul text (addresses, place names, personal names) to the Revised Romanization of Korean.",
+    inputSchema: { type: "object", properties: { text: { type: "string", description: "Korean Hangul text, up to 5,000 characters" } }, required: ["text"] },
+    execute: async function (args) {
+      var r = await fetch("/?task=" + encodeURIComponent(args.text), { headers: { accept: "application/json" } });
+      var j = await r.json();
+      return { content: [{ type: "text", text: j.romanized || j.error || JSON.stringify(j) }] };
+    }
+  });
+})();
+</script>
+</body></html>
