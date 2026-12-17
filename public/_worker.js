@@ -10,11 +10,30 @@ function decompose(ch) {
     return null;
   return { i: Math.floor(c / 588), v: Math.floor(c % 588 / 28), f: c % 28 };
 }
+var EPENTHESIS = ["\uC5EC\uC6B8", "\uC5FF", "\uC78E", "\uC774\uBD88", "\uC694\uAE08"];
+var EPENTHESIS_WORDS = ["\uC54C\uC57D", "\uBB3C\uC57D", "\uC548\uC57D", "\uAC00\uB8E8\uC57D"];
+var ASPIRATE = { 1: 15, 7: 16, 17: 17, 22: 14 };
+var HIEUT_NEXT = { 0: 15, 3: 16, 12: 14 };
 function romanizeWord(word) {
   const sy = [...word].map((ch) => ({ ch, d: decompose(ch) }));
   for (let k = 0;k + 1 < sy.length; k++) {
     const a = sy[k].d, b = sy[k + 1].d;
-    if (!a || !b || a.f === 0 || b.i !== 11)
+    if (!a || !b || a.f === 0)
+      continue;
+    if (b.i === 11 && [2, 6, 12, 17, 20].includes(b.v) && (EPENTHESIS.some((m) => word.startsWith(m, k + 1)) || k + 2 === sy.length && EPENTHESIS_WORDS.includes(word.slice(-k - 2))))
+      b.i = 2;
+    const hf = { 27: 0, 6: 4, 15: 8 }[a.f];
+    if (hf !== undefined && HIEUT_NEXT[b.i] !== undefined) {
+      b.i = HIEUT_NEXT[b.i];
+      a.f = hf;
+      continue;
+    }
+    if (b.i === 18 && ASPIRATE[a.f] !== undefined && (b.v === 20 || b.v === 6 && (b.f === 0 || b.f === 20))) {
+      b.i = a.f === 7 && b.v === 20 ? 14 : ASPIRATE[a.f];
+      a.f = 0;
+      continue;
+    }
+    if (b.i !== 11)
       continue;
     if (b.v === 20 && (a.f === 25 || a.f === 7)) {
       b.i = a.f === 25 ? 14 : 12;
@@ -40,13 +59,15 @@ function romanizeWord(word) {
       a.f = 0;
     }
   }
-  const parts = sy.map(({ ch, d }) => d ? { init: I[d.i], vow: V[d.v], fin: F[d.f], ii: d.i, vi: d.v } : { raw: ch });
+  const parts = sy.map(({ ch, d }) => d ? { init: I[d.i], vow: V[d.v], fin: F[d.f], ii: d.i, vi: d.v, ch } : { raw: ch });
   for (let k = 0;k + 1 < parts.length; k++) {
     const a = parts[k], b = parts[k + 1];
     if (a.raw !== undefined || b.raw !== undefined || !a.fin)
       continue;
     if (b.ii === 5) {
-      if (a.fin === "n" || a.fin === "l") {
+      if (a.fin === "n" && k + 2 === parts.length && k >= 1 && b.vi === 8 && !b.fin)
+        b.init = "n";
+      else if (a.fin === "n" || a.fin === "l") {
         a.fin = "l";
         b.init = "l";
       } else
@@ -57,17 +78,38 @@ function romanizeWord(word) {
     if (b.init === "n" || b.init === "m")
       a.fin = { k: "ng", t: "n", p: "m" }[a.fin] ?? a.fin;
   }
-  return parts.map((p) => p.raw ?? p.init + p.vow + p.fin).join("");
+  let out = "";
+  parts.forEach((p, k) => {
+    if (p.raw !== undefined) {
+      out += p.raw;
+      return;
+    }
+    const prev = parts[k - 1];
+    if (prev && prev.raw === undefined && p.init === "") {
+      const last = out.slice(-1), first = p.vow[0];
+      if (prev.fin === "ng" && !"yw".includes(first) && p.vow !== "eo" || !prev.fin && ["ae", "eo", "eu", "oe", "ui"].includes(last + first))
+        out += "-";
+    } else if (prev && prev.fin === "n" && p.init === "g" && k + 1 < parts.length && parts.length >= 3 && p.ch === "\uAD6C")
+      out += "-";
+    out += p.init + p.vow + p.fin;
+  });
+  return out;
 }
-var ROAD = { "로": "ro", "길": "gil", "대로": "daero" };
-function romanizeToken(w) {
-  const m = w.length > 2 && w.match(/^(.+?)(대로|로|길)$/);
-  if (m && /로$|길$/.test(w) && !/로로$/.test(w))
+var ROAD = { "\uB85C": "ro", "\uAE38": "gil", "\uB300\uB85C": "daero" };
+var UNIT = { "\uB3C4": "do", "\uC2DC": "si", "\uAD70": "gun", "\uAD6C": "gu", "\uC74D": "eup", "\uBA74": "myeon", "\uB9AC": "ri", "\uB3D9": "dong" };
+var NOT_UNIT = /(냉면|라면|짜장면|짬뽕면|쫄면|밀면|볶음면|비빔면|국면|장면|화면|정면|측면|방면|표면|전면|후면|양면|단면|평면|입구|출구|비상구|매표구|승강구|창구|도구|가구|연구|친구|보도|속도|지도|정도|온도|습도|인도|태도|제도|강도|각도|활동|행동|운동|자동|이동|감동|노동|변동|공동|아동|하시|드시|오시|가시|당시|동시|역시|도시|수시|임시|정시|즉시)$/;
+function romanizeToken(w, address) {
+  const m = address && w.length > 2 && w.match(/^(.+?)(\uB300\uB85C|\uB85C|\uAE38)$/);
+  if (m && !/\uB85C\uB85C$/.test(w))
     return romanizeWord(m[1]) + "-" + ROAD[m[2]];
+  const unit = UNIT[w.slice(-1)], stem = w.slice(0, -1);
+  if (unit && stem.length >= 2 && (!NOT_UNIT.test(w) || /(광역|특별|자치)시$/.test(w)) && !/(왕십|답십|청량|미아|수유|이태)리$/.test(w) && (w.slice(-1) !== "\uB9AC" || decompose(stem.slice(-1)).f !== 0))
+    return romanizeWord(stem) + "-" + unit;
   return romanizeWord(w);
 }
 function romanize(text) {
-  return text.replace(/[\uac00-\ud7a3]+/g, (w) => romanizeToken(w));
+  const address = (text.match(/[\uac00-\ud7a3]+/g) || []).length > 1 || /\d/.test(text);
+  return text.replace(/[\uac00-\ud7a3]+/g, (w) => romanizeToken(w, address));
 }
 var json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   status,
