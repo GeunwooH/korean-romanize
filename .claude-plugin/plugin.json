@@ -1,0 +1,20 @@
+{
+  "name": "korean-romanize",
+  "version": "1.0.0",
+  "description": "Romanize Korean (Hangul) addresses, place names and signage to the official Revised Romanization via a free remote MCP server",
+  "author": {
+    "name": "GeunwooH",
+    "url": "https://github.com/GeunwooH"
+  },
+  "homepage": "https://korean-romanize.pages.dev/home",
+  "repository": "https://github.com/GeunwooH/korean-romanize",
+  "license": "MIT",
+  "keywords": [
+    "korean",
+    "hangul",
+    "romanization",
+    "translation",
+    "mcp"
+  ],
+  "privacyPolicyUrl": "https://github.com/GeunwooH/korean-romanize#privacy"
+}

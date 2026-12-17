@@ -18,11 +18,21 @@ curl -s https://korean-romanize.pages.dev/ -H 'content-type: application/json' -
 {"input":"서울 강남구 테헤란로","romanized":"seoul gangnamgu teheran-ro","notes":"..."}
 ```
 
+## Claude Code plugin
+
+```
+/plugin install korean-romanize --marketplace GeunwooH/korean-romanize
+```
+
 ## MCP client config
 
 ```json
 { "mcpServers": { "korean-romanize": { "url": "https://korean-romanize.pages.dev/mcp" } } }
 ```
+
+## Privacy
+
+The server keeps no logs, accounts or cookies: each request's text is romanized in memory and discarded after the response. Paid x402 calls send only the payment payload to the x402 facilitator for settlement.
 
 ## Rules implemented
 

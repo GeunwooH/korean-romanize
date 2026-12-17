@@ -1,0 +1,15 @@
+{
+  "name": "korean-romanize",
+  "description": "Korean Revised Romanization MCP plugin",
+  "owner": {
+    "name": "GeunwooH",
+    "url": "https://github.com/GeunwooH"
+  },
+  "plugins": [
+    {
+      "name": "korean-romanize",
+      "source": "./",
+      "description": "Romanize Korean (Hangul) text to the official Revised Romanization with a free remote MCP server"
+    }
+  ]
+}
