@@ -18,6 +18,30 @@ curl -s https://korean-romanize.pages.dev/ -H 'content-type: application/json' -
 {"input":"서울 강남구 테헤란로","romanized":"seoul gangnamgu teheran-ro","notes":"..."}
 ```
 
+## API reference
+
+Base URL: `https://korean-romanize.pages.dev`. No API key, account or cookie.
+
+| Method and path | Price | Request | Success response |
+|---|---|---|---|
+| `POST /` | free | JSON body `{"task": "<Korean text>"}` (`text` is accepted as an alias) | `200` `{"input", "romanized", "notes"}` |
+| `GET /?task=<Korean text>` | free | query string `task` (or `text`) | `200` `{"input", "romanized"}` |
+| `GET /` | free | none | `200` usage JSON with an example |
+| `POST /mcp` | free | MCP JSON-RPC over Streamable HTTP, tool `romanize` with argument `text` | JSON-RPC result `{"content": [{"type": "text", "text": "<romanized>"}]}` |
+| `POST /x402/romanize` | $0.002 per call (USDC on Base) | same body as `POST /`, plus an x402 `PAYMENT-SIGNATURE` (or `X-PAYMENT`) header | `200` `{"input", "romanized"}` and a `PAYMENT-RESPONSE` header |
+
+Response fields: `input` is the text that was converted, `romanized` is the Revised Romanization (lower case, words separated as in the input, hyphens for road-name suffixes), `notes` describes the rules used.
+
+Errors (all JSON):
+
+| Status | Body | When |
+|---|---|---|
+| `400` | `{"error": "send JSON {\"task\": \"<Korean text>\"}"}` | the body is not JSON |
+| `400` | `{"error": "no Hangul found in task", "input": "..."}` | `task` is missing or has no Hangul syllable |
+| `402` | `{"x402Version": 2, "error": "...", "accepts": [...]}` plus a `PAYMENT-REQUIRED` header | paid route called without a valid payment |
+
+Limits and terms: input longer than 5,000 characters is cut to the first 5,000. There is no per-key rate limit; Cloudflare's platform limits apply. The free routes have no SLA and may change; breaking changes will be noted in this README. Machine-readable spec of the paid route: [`/openapi.json`](https://korean-romanize.pages.dev/openapi.json); x402 discovery: [`/.well-known/x402`](https://korean-romanize.pages.dev/.well-known/x402).
+
 ## Claude Code plugin
 
 ```
